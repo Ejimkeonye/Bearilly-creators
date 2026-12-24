@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import { createClient } from '@supabase/supabase-js';
 
+import { createNotificationRouter } from './notificationRouter.js';
 import { authenticate } from './authenticate.js';
 import { createProductRouter } from './productRouter.js';
 import { createSupabaseProductRepository } from './productRepository.js';
@@ -51,6 +52,8 @@ app.use(
     }
   })
 );
+
+app.use('/api/notifications', createNotificationRouter({ authenticate }));
 
 const port = process.env.PORT || 4000;
 
