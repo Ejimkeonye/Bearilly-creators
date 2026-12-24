@@ -100,7 +100,7 @@ $$;
 -- Switch subjects in the same rollback-only transaction. Verify the reverse direction.
 select set_config('request.jwt.claim.sub',current_setting('test.second'),true);
 set local role authenticated;
-do $
+do $$
 declare
   mine uuid := current_setting('test.other')::uuid;
 begin
@@ -120,6 +120,6 @@ begin
   if not exists(select id from public.notifications where id=mine and is_read and read_at is not null)
     then raise exception 'Second read failed'; end if;
 end;
-$;
+$$;
 reset role;
 rollback;
