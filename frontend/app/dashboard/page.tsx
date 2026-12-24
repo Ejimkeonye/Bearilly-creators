@@ -1,8 +1,7 @@
 ﻿import { Suspense } from "react";
-import Link from "next/link";
+import DashboardHeader from "@/components/dashboard-header";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import LogoutButton from "@/components/logout-button";
 import ProductWorkspace from "@/components/product-workspace";
 import DocumentUpload from "@/components/document-upload/document-upload";
 
@@ -21,17 +20,7 @@ async function DashboardContent() {
 
   return (
     <main className="min-h-screen bg-[#F7F5EF]">
-      <header className="border-b border-[#E7E5DD] bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
-          <Link
-            href="/"
-            className="text-xl font-black tracking-tight text-[#101B32]"
-          >
-            BEARILLY<span className="text-[#86A92B]">.</span> CREATORS
-          </Link>
-          <LogoutButton />
-        </div>
-      </header>
+      <DashboardHeader />
 
       <section className="mx-auto max-w-7xl px-5 py-12">
         <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#78951F]">

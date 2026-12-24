@@ -49,3 +49,29 @@ Review supabase/migrations/20261224000100_notifications.sql before approval. Con
 From backend run `node --test --test-concurrency=1 tests/*.test.js`. These tests use fake Supabase calls, test identities and temporary loopback servers.
 
 After approval only, apply the migration to a disposable Supabase test database with two unused test profiles. As migration owner with role switching, run each script from the repo root against that isolated connection using `psql -X -v ON_ERROR_STOP=1 -f supabase/tests/notifications.sql` and `psql -X -v ON_ERROR_STOP=1 -f supabase/tests/notifications_rls.sql`. Each rolls back. Verify real PostgREST insert with minimal return, JWTs for both recipients, anonymous and expired sessions, counts across pages, concurrent reads, FK cascade and no private metadata in API responses. No shared or production tests.
+
+## Dashboard integration
+
+The existing dashboard uses frontend/components/dashboard-header.tsx. Its notification bell opens the latest five items. /dashboard/notifications uses the same component in history mode behind the dashboard's server-side getClaims check and Suspense boundary. The dashboard content, product workspace and sign-out implementation are unchanged.
+
+frontend/components/use-notifications.ts obtains the current browser Supabase session for each refresh or mutation. frontend/lib/notifications.ts exports notificationApi(accessToken, abortSignal) with history(page), count(), read(id) and readAll(). Set NEXT_PUBLIC_API_URL to the backend origin, plus NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY for the existing auth client. Only public client settings belong here.
+
+Each active view shares one in-memory feed across badge, panel and history. Refresh on entry, opening, returning to a visible tab and successful writes. No polling. The hook cancels stale requests, prevents double writes and clears data on account changes or cleanup. HTTP 401 returns to login. Errors offer a refresh without replaying a write. A failed refresh hides the badge until a confirmed count is available. The badge caps at 99+ while the accessible name and list display the full count.
+
+The panel anchors to the bell on desktop and uses viewport gutters with internal scrolling on phones. Escape returns focus to the bell. Outside pointer or keyboard focus dismisses the panel. History uses previous and next controls for 20 rows per page. An exact multiple of 20 can produce a final empty page since the API has no total.
+
+### Frontend verification
+
+From frontend with locked dependencies installed run sequentially on Node 22.23 or later:
+
+```powershell
+node --experimental-strip-types --test tests/notifications.test.mjs
+.\node_modules\.bin\next.cmd typegen
+.\node_modules\.bin\tsc.cmd --noEmit --incremental false
+npm.cmd run lint
+npm.cmd run build
+```
+
+API tests mock fetch. For isolated browser checks mount DashboardHeader with test session and API doubles only in a test harness. Check 320px and desktop widths, badge values 0/1/123, opening without reads, Escape and focus return, outside click, loading, empty and retry, next/previous, delayed and rejected writes, double clicks, account change during a delayed request and 401 redirect. The build needs public Supabase settings even for login prerendering. Replace any compile-only settings and rebuild before live testing.
+
+After database approval verify signed-in navigation, real expiry, user isolation, CORS, count reconciliation and existing product/upload behavior against a development environment. Keep fixtures outside the application.
