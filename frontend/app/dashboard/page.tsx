@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import LogoutButton from "@/components/logout-button";
 import ProductWorkspace from "@/components/product-workspace";
+import DocumentUpload from "@/components/document-upload/document-upload";
 
 async function DashboardContent() {
   const supabase = await createClient();
@@ -49,16 +50,7 @@ async function DashboardContent() {
 
         <div className="mt-12 grid gap-5 sm:grid-cols-2">
           <div className="rounded-2xl border border-[#E7E5DD] bg-white p-6">
-            <p className="text-sm font-semibold text-[#718096]">
-              Documents
-            </p>
-            <h2 className="mt-3 text-xl font-bold text-[#101B32]">
-              Upload and progress
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-[#718096]">
-              Your document workspace will be connected in a future
-              development milestone.
-            </p>
+            <DocumentUpload />
           </div>
 
           <div className="rounded-2xl border border-[#E7E5DD] bg-white p-6">
