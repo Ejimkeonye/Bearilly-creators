@@ -1,11 +1,10 @@
-
 import { createClient } from '@supabase/supabase-js';
-
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY;
 
 export async function authenticate(req, res, next) {
   try {
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY;
+
     if (!supabaseUrl || !supabaseKey) {
       return res.status(503).json({
         error: { code: 'AUTH_SERVICE_UNAVAILABLE' }
@@ -45,12 +44,13 @@ export async function authenticate(req, res, next) {
     }
 
     req.user = {
-      id: data.user.id
+      id: data.user.id,
+      email: data.user.email || null
     };
 
     req.supabase = supabase;
 
-    next();
+    return next();
   } catch {
     return res.status(503).json({
       error: { code: 'AUTH_SERVICE_UNAVAILABLE' }
